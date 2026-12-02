@@ -21,7 +21,54 @@ import {
   YAxis,
 } from "recharts";
 import { checkHealth, getOverview, type GraphOverview } from "@/lib/api";
-import { usePersona } from "@/components/AppShell";
+import { type Persona, usePersona } from "@/components/AppShell";
+
+const PERSONA_GUIDES: Record<
+  Persona,
+  {
+    headline: string;
+    description: string;
+    actions: { label: string; href: string }[];
+  }
+> = {
+  Recruiter: {
+    headline: "Recruiter & Hiring Manager Focus (M1 + M2)",
+    description:
+      "Rank applicants with all-MiniLM-L6-v2 semantic matching, review panel rubric consensus flags, and convert accepted offers directly into preboarding employees.",
+    actions: [
+      { label: "Open Recruiting & ATS (M1 + M2)", href: "/recruiting" },
+      { label: "Monitor Handoff to Onboarding (M3)", href: "/onboarding" },
+    ],
+  },
+  "HR & IT Ops": {
+    headline: "HR & IT Operations Focus (M3 + M5)",
+    description:
+      "Prevent Day-1 delays using XGBoost + SHAP risk attributions, provision KNN-recommended hardware/IAM kits, and enforce zero-leakage ADMIN offboarding.",
+    actions: [
+      { label: "Open Onboarding & IT Kits (M3)", href: "/onboarding" },
+      { label: "Open Zero-Leakage Offboarding (M5)", href: "/offboarding" },
+    ],
+  },
+  Employee: {
+    headline: "Employee Self-Service Focus (M4)",
+    description:
+      "Query HR & IT policies with hybrid BM25 + pgvector citations and generate verified employment, WFH, or visa letters via LangGraph.",
+    actions: [
+      { label: "Open Policy & Document Copilot (M4)", href: "/copilot" },
+    ],
+  },
+  Executive: {
+    headline: "Executive Lifecycle Command Center (M1–M5)",
+    description:
+      "Monitor end-to-end throughput across the unified Employee & Access Graph from candidate screening to Day-1 readiness and zero-leakage exit governance.",
+    actions: [
+      { label: "Recruiting (M1+M2)", href: "/recruiting" },
+      { label: "Onboarding (M3)", href: "/onboarding" },
+      { label: "Copilot (M4)", href: "/copilot" },
+      { label: "Offboarding (M5)", href: "/offboarding" },
+    ],
+  },
+};
 
 const EMPTY_OVERVIEW: GraphOverview = {
   open_jobs: 0,
@@ -146,6 +193,29 @@ export default function ExecutiveOverviewPage() {
               ? "Backend disconnected (start uvicorn :8000)"
               : "Checking API health..."}
           </span>
+        </div>
+      </div>
+
+      {/* Role-Specific Workspace Banner */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4">
+        <div className="max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-wider text-indigo-700">
+            {PERSONA_GUIDES[persona].headline}
+          </p>
+          <p className="mt-1 text-xs text-slate-700">
+            {PERSONA_GUIDES[persona].description}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {PERSONA_GUIDES[persona].actions.map((act) => (
+            <Link
+              key={act.href}
+              href={act.href}
+              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700"
+            >
+              {act.label}
+            </Link>
+          ))}
         </div>
       </div>
 
