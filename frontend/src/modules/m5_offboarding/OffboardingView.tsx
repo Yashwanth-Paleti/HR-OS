@@ -41,6 +41,7 @@ interface OffboardingEmployeeBundle {
   exit_risk_reasons: {
     risk_tier?: string;
     reasons?: string[];
+    recommendations?: string[];
   };
   assets_and_access: RevocationItem[];
 }
@@ -216,6 +217,7 @@ export function OffboardingView() {
 
   const tier = selected ? getTier(selected) : "LOW";
   const reasons = selected?.exit_risk_reasons?.reasons ?? [];
+  const recommendations = selected?.exit_risk_reasons?.recommendations ?? [];
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -458,6 +460,24 @@ export function OffboardingView() {
                       </li>
                     ))}
                   </ul>
+                )}
+
+                {recommendations.length > 0 && (
+                  <div className="mt-3 border-t border-slate-100 pt-2.5">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-700">
+                      Recommended Actions
+                    </p>
+                    <ul className="mt-1.5 space-y-1 text-xs text-slate-700">
+                      {recommendations.map((rec) => (
+                        <li
+                          key={rec}
+                          className="rounded-md bg-rose-50/70 px-3 py-1.5"
+                        >
+                          {rec}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
             </div>
