@@ -75,6 +75,7 @@ async def generate_letter(
         employee_id=payload.employee_id,
         letter_type=payload.letter_type,
         purpose=payload.purpose,
+        destination_country=payload.destination_country,
     )
     if res is None:
         raise HTTPException(status_code=404, detail="Employee not found.")

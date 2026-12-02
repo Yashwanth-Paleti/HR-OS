@@ -33,8 +33,10 @@ class PolicyCitation(BaseModel):
     category: str
     excerpt: str
     hybrid_score: float
-    bm25_rank: int
-    dense_rank: int
+    bm25_rank: int | None = None
+    semantic_rank: int | None = None
+    bm25_score: float = 0.0
+    semantic_score: float = 0.0
 
 
 class CopilotQueryRequest(BaseModel):
@@ -72,14 +74,17 @@ class LetterGenerationRequest(BaseModel):
         "EMPLOYMENT_VERIFICATION", "WFH_ALLOWANCE", "VISA_SUPPORT"
     ] = "EMPLOYMENT_VERIFICATION"
     purpose: str = Field(default="Bank / Rental Verification", min_length=3)
+    destination_country: str | None = None
 
 
 class LetterGenerationResponse(BaseModel):
-    """Generated HR letter with LangGraph workflow trace."""
+    """Generated HR letter with LangGraph compliance & workflow trace."""
 
     employee_id: UUID
     employee_name: str
     letter_title: str
     letter_body: str
     compliance_status: str
+    compliance_passed: bool
     graph_trace: list[str] = Field(default_factory=list)
+    requested_information: list[str] = Field(default_factory=list)

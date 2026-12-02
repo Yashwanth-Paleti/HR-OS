@@ -21,8 +21,8 @@ interface PolicyCitation {
   category: string;
   excerpt: string;
   hybrid_score: number;
-  bm25_rank: number;
-  dense_rank: number;
+  bm25_rank: number | null;
+  semantic_rank: number | null;
 }
 
 interface PolicyChunk {
@@ -47,7 +47,9 @@ interface GeneratedLetter {
   letter_title: string;
   letter_body: string;
   compliance_status: string;
+  compliance_passed: boolean;
   graph_trace: string[];
+  requested_information: string[];
 }
 
 const SAMPLE_QUESTIONS = [
@@ -70,6 +72,7 @@ export function CopilotView() {
   const [selectedEmpId, setSelectedEmpId] = useState("");
   const [letterType, setLetterType] = useState("EMPLOYMENT_VERIFICATION");
   const [purpose, setPurpose] = useState("Bank / Apartment Lease Verification");
+  const [destinationCountry, setDestinationCountry] = useState("United Kingdom");
   const [generating, setGenerating] = useState(false);
   const [letter, setLetter] = useState<GeneratedLetter | null>(null);
   const [copied, setCopied] = useState(false);
@@ -154,6 +157,8 @@ export function CopilotView() {
           employee_id: selectedEmpId,
           letter_type: letterType,
           purpose,
+          destination_country:
+            letterType === "VISA_SUPPORT" ? destinationCountry : undefined,
         }),
       });
       if (!res.ok) throw new Error(`Letter generation failed (${res.status})`);
@@ -286,8 +291,9 @@ export function CopilotView() {
                         [{idx + 1}] {cite.doc_title}
                       </span>
                       <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
-                        {cite.category} &middot; BM25 #{cite.bm25_rank} &middot;
-                        Dense #{cite.dense_rank}
+                        {cite.category} &middot; BM25 #
+                        {cite.bm25_rank ?? "-"} &middot; Semantic #
+                        {cite.semantic_rank ?? "-"}
                       </span>
                     </div>
                     <p className="mt-1 text-[11px] text-slate-600">
@@ -354,6 +360,18 @@ export function CopilotView() {
                 className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
               />
             </label>
+
+            {letterType === "VISA_SUPPORT" && (
+              <label className="block text-[11px] font-medium text-slate-600">
+                Destination Country (Required for Visa Support)
+                <input
+                  required
+                  value={destinationCountry}
+                  onChange={(e) => setDestinationCountry(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-900"
+                />
+              </label>
+            )}
 
             <button
               type="submit"
