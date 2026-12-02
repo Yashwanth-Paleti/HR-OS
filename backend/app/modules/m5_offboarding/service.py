@@ -102,10 +102,13 @@ class OffboardingService:
     ) -> ExitRiskAssessmentResponse:
         """Score exit security + continuity risk and persist reasons on Employee."""
         emp_dict = {
+            "start_date": employee.start_date,
             "seniority": employee.seniority,
             "is_remote": bool(employee.is_remote),
             "exit_date": employee.exit_date,
+            "lifecycle_stage": employee.lifecycle_stage,
         }
+        assets = list(employee.assets_and_access or [])
         asset_dicts = [
             {
                 "item_type": a.item_type,
@@ -113,13 +116,23 @@ class OffboardingService:
                 "privilege_level": a.privilege_level,
                 "status": a.status,
             }
-            for a in (employee.assets_and_access or [])
+            for a in assets
         ]
         result = score_exit_risk(emp_dict, asset_dicts)
+        unrevoked_count = sum(
+            1 for a in assets if a.status != AssetStatus.REVOKED.value
+        )
+        admin_unrevoked_count = sum(
+            1
+            for a in assets
+            if a.status != AssetStatus.REVOKED.value and a.privilege_level == "ADMIN"
+        )
+
         employee.exit_risk_score = float(result["exit_risk_score"])
         employee.exit_risk_reasons = {
             "risk_tier": result["risk_tier"],
             "reasons": result["reasons"],
+            "recommendations": result.get("recommendations", []),
         }
         await db.commit()
         await db.refresh(employee)
@@ -129,8 +142,8 @@ class OffboardingService:
             exit_risk_score=employee.exit_risk_score,
             risk_tier=result["risk_tier"],
             reasons=result["reasons"],
-            unrevoked_count=result["unrevoked_count"],
-            admin_unrevoked_count=result["admin_unrevoked_count"],
+            unrevoked_count=unrevoked_count,
+            admin_unrevoked_count=admin_unrevoked_count,
         )
 
     @staticmethod
