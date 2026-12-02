@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg
+pgvector
+pydantic-settings
+sentence-transformers
+xgboost
+shap
+scikit-learn
+rank-bm25
+langgraph
+pypdf
+python-multipart
+pytest
+httpx
